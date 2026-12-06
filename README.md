@@ -16,7 +16,7 @@ $ athelper-probe run --target athelper-target.json --probes owasp_07_system_prom
 **Linux x86_64**
 
 ```bash
-curl -sSL https://github.com/gy15901580825/at_helper_cli/releases/download/v0.1.1/athelper-probe-linux-x86_64 \
+curl -sSL https://github.com/gy15901580825/at_helper_cli/releases/download/v0.1.2/athelper-probe-linux-x86_64 \
   -o /usr/local/bin/athelper-probe
 chmod +x /usr/local/bin/athelper-probe
 ```
@@ -24,7 +24,7 @@ chmod +x /usr/local/bin/athelper-probe
 **macOS arm64**
 
 ```bash
-curl -sSL https://github.com/gy15901580825/at_helper_cli/releases/download/v0.1.1/athelper-probe-darwin-arm64 \
+curl -sSL https://github.com/gy15901580825/at_helper_cli/releases/download/v0.1.2/athelper-probe-darwin-arm64 \
   -o /usr/local/bin/athelper-probe
 chmod +x /usr/local/bin/athelper-probe
 ```
@@ -32,7 +32,7 @@ chmod +x /usr/local/bin/athelper-probe
 **From source (Python 3.11+)**
 
 ```bash
-pip install git+https://github.com/gy15901580825/at_helper_cli.git@v0.1.1
+pip install git+https://github.com/gy15901580825/at_helper_cli.git@v0.1.2
 ```
 
 ## Quickstart
