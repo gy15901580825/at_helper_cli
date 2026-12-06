@@ -1,6 +1,6 @@
 [project]
 name = "athelper-probe"
-version = "0.1.0"
+version = "0.1.2"
 description = "ATHelper red-team CLI — run, report, list-probes, validate-target"
 requires-python = ">=3.11"
 dependencies = [

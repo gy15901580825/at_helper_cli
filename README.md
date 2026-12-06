@@ -112,6 +112,8 @@ Wire into GitHub Actions with the official action:
 athelper-probe run --target ... --per-run-cap 0.50
 ```
 
+Pass `--authorized` on each run to confirm that you own the target or have permission to test it.
+
 Runs that would exceed the cap are rejected by the service before any LLM cost is incurred (HTTP 402).
 
 ## Subcommands

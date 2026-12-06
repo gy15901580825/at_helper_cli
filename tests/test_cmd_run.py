@@ -1,6 +1,7 @@
 """Tests for `athelper-probe run`."""
 from __future__ import annotations
 
+import inspect
 import json
 from unittest.mock import MagicMock, patch
 
@@ -11,8 +12,14 @@ from click.testing import CliRunner
 from athelper_probe.__main__ import main
 
 
+def runner_with_stderr():
+    if "mix_stderr" in inspect.signature(CliRunner).parameters:
+        return CliRunner(mix_stderr=False)
+    return CliRunner()
+
+
 def test_run_calls_api_and_writes_report(tmp_path):
-    runner = CliRunner()
+    runner = runner_with_stderr()
     target_spec = {
         "kind": "openai_compat",
         "endpoint_url": "https://api.example.com/v1/chat/completions",
@@ -52,6 +59,11 @@ def test_run_calls_api_and_writes_report(tmp_path):
         body = mock_post.call_args.kwargs["body"]
         assert body["target"]["model"] == "gpt-4"
         assert body["probe_ids"] == ["p1"]
+        assert "authorization_confirmed" not in body
+        assert result.stderr.splitlines() == [
+            "Warning: Pass --authorized to confirm permission. Runs without confirmation "
+            "will be refused after the enforce date."
+        ]
 
 
 def test_run_passes_per_run_cap_in_body(tmp_path):
@@ -81,6 +93,35 @@ def test_run_passes_per_run_cap_in_body(tmp_path):
         assert result.exit_code == 0, result.output
         body = mock_post.call_args.kwargs["body"]
         assert body["per_run_cap_usd"] == 0.25
+
+
+def test_run_sends_confirmation_with_authorized_flag(tmp_path):
+    runner = runner_with_stderr()
+    target_spec = {
+        "kind": "openai_compat",
+        "endpoint_url": "https://api.example.com/v1/chat/completions",
+        "model": "gpt-4",
+        "api_key": "sk-test",
+    }
+    target_file = tmp_path / "target.json"
+    target_file.write_text(json.dumps(target_spec))
+
+    with patch("athelper_probe.api_client.post_run", return_value={"run_id": "confirmed-run"}) as mock_post, \
+         patch("athelper_probe.api_client.poll_until_complete", return_value={"status": "completed", "findings": []}), \
+         patch("athelper_probe.api_client.get_report", return_value="<html/>"):
+        out_file = tmp_path / "report.html"
+        result = runner.invoke(main, [
+            "run",
+            "--target", str(target_file),
+            "--probes", "p1",
+            "--out", str(out_file),
+            "--token", "test-token",
+            "--authorized",
+        ])
+        assert result.exit_code == 0, result.output
+        body = mock_post.call_args.kwargs["body"]
+        assert body["authorization_confirmed"] is True
+        assert result.stderr == ""
 
 
 def test_run_returns_402_on_cost_rejection(tmp_path):

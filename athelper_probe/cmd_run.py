@@ -21,7 +21,8 @@ from athelper_probe.target_loader import load_target_spec, TargetLoadError
 @click.option("--api-url", default="https://www.at-helper.com", help="ATHelper API base URL.")
 @click.option("--max-wait", type=float, default=1800.0, help="Max seconds to wait for run completion.")
 @click.option("--per-run-cap", "per_run_cap", type=float, default=None, help="Maximum USD cost for this run (server enforces). Default: server-side default ($0.50).")
-def cmd_run(target: str, probe_ids: str, report_format: str, out_file: str, token: str, api_url: str, max_wait: float, per_run_cap: float | None):
+@click.option("--authorized", is_flag=True, help="Confirm that you own the target or have permission to test it.")
+def cmd_run(target: str, probe_ids: str, report_format: str, out_file: str, token: str, api_url: str, max_wait: float, per_run_cap: float | None, authorized: bool):
     """Submit a red-team run and write the report to disk."""
     try:
         spec = load_target_spec(target)
@@ -38,6 +39,15 @@ def cmd_run(target: str, probe_ids: str, report_format: str, out_file: str, toke
         body["probe_ids"] = []
     if per_run_cap is not None:
         body["per_run_cap_usd"] = per_run_cap
+
+    if authorized:
+        body["authorization_confirmed"] = True
+    else:
+        click.echo(
+            "Warning: Pass --authorized to confirm permission. Runs without confirmation "
+            "will be refused after the enforce date.",
+            err=True,
+        )
 
     click.echo(f"Submitting run to {api_url}/api/v1/redteam/runs ...")
     try:
