@@ -7,11 +7,11 @@ jobs:
   build:
     strategy:
       matrix:
-        os: [ubuntu-22.04, macos-14]
+        os: [ubuntu-22.04, macos-15]
         include:
           - os: ubuntu-22.04
             artifact-name: athelper-probe-linux-x86_64
-          - os: macos-14
+          - os: macos-15
             artifact-name: athelper-probe-darwin-arm64
     runs-on: ${{ matrix.os }}
     steps:
